@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/apps/user-service",
+    "rootDir": "../../",
+    "rootDirs": [
+      "./src",
+      "../../libs/common/src"
+    ]
+  },
+  "include": ["src/**/*"]
+}
