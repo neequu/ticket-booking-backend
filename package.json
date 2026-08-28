@@ -8,8 +8,9 @@
     "fmt:check": "oxfmt --check \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "lint": "oxlint --config=.oxlintrc.json",
     "lint:fix": "oxlint --config=.oxlintrc.json --fix",
-    "build:gateway": "tsc -p apps/api-gateway/tsconfig.app.json",
-    "start:gateway": "ts-node apps/api-gateway/src/main.ts"
+    "start:dev:gateway": "nest start api-gateway --watch",
+    "start:dev:users": "nest start users-service --watch",
+    "start:dev:tickets": "nest start tickets-service --watch"
   },
   "keywords": [],
   "author": "",

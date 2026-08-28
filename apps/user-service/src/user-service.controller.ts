@@ -1,12 +1,17 @@
 import { Controller, Param } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
+import { UserServiceService } from './user-service.service';
 
 @Controller()
 export class UserServiceController {
-  @MessagePattern({ cmd: 'get_user_by_id' })
-  getTickets(@Param('id') id: string) {
+  constructor(private readonly userService: UserServiceService) {}
+
+  @MessagePattern({ cmd: 'get_users' })
+  async getUsers(@Param('id') id: string): Promise<{id: string, name: string, price: number}[]> {
     console.log('Received request from API Gateway with payload:', id);
 
-    return [{ id, name: 'sflkdf', price: 100 }];
+    const data = await this.userService.getUsers(id)
+
+    return data 
   }
 }

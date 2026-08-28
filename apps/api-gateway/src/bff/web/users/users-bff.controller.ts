@@ -14,7 +14,7 @@ export class UsersBffController {
   @Get(':id/dashboard')
   @ApiOperation({ summary: 'Get aggregated user profile with their booked tickets' })
   async getUserDashboard(@Param('id') id: string) {
-    const user$ = this.userClient.send({ cmd: 'get_user_by_id' }, { id });
+    const user$ = this.userClient.send({ cmd: 'get_users' }, { id });
     // const tickets$ = this.ticketsClient.send({ cmd: 'get_user_tickets' }, { userId: id });
 
     const [user] = await Promise.all([
