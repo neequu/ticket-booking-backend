@@ -14,6 +14,5 @@ async function bootstrap() {
     },
   );
   await app.listen();
-  console.log('Tickets Microservice is listening on port 3001...');
 }
 bootstrap();
