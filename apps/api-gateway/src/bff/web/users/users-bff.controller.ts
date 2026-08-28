@@ -3,7 +3,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
 
-@ApiTags('Web BFF: Users') 
+@ApiTags('Web BFF: Users')
 @Controller('api/v1/web/users')
 export class UsersBffController {
   constructor(
