@@ -1,16 +1,15 @@
-import { Controller } from '@nestjs/common';
-import { MessagePattern, Payload } from '@nestjs/microservices';
+import { Controller, Param } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
 
 @Controller()
 export class UserServiceController {
 
-  @MessagePattern({ cmd: 'get_users' })
-  getTickets(@Payload() data: { category: string }) {
-    console.log('Received request from API Gateway with payload:', data);
+  @MessagePattern({ cmd: 'get_user_by_id' })
+  getTickets(@Param('id') id: string) {
+    console.log('Received request from API Gateway with payload:', id);
     
     return [
-      { id: 1, name: 'VIP Ticket', category: data.category, price: 100 },
-      { id: 2, name: 'Standard Ticket', category: data.category, price: 50 },
+      { id, name: 'sflkdf',  price: 100 },
     ];
   }
 }
