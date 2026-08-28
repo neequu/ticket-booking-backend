@@ -4,9 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "oxlint apps",
-    "format": "oxlint --fix apps",
+    "fmt": "oxfmt --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
+    "fmt:check": "oxfmt --check \"apps/**/*.ts\" \"libs/**/*.ts\"",
+    "lint": "oxlint --config=.oxlintrc.json",
+    "lint:fix": "oxlint --config=.oxlintrc.json --fix",
     "build:gateway": "tsc -p apps/api-gateway/tsconfig.app.json",
     "start:gateway": "ts-node apps/api-gateway/src/main.ts"
   },
@@ -27,6 +28,7 @@
     "@nestjs/microservices": "^12.0.1",
     "@nestjs/testing": "^12.0.1",
     "@types/node": "^26.4.0",
+    "oxfmt": "^0.65.0",
     "oxlint": "^1.80.0",
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
