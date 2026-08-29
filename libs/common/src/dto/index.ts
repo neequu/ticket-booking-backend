@@ -1,1 +1,1 @@
-export * from './get-users.dto'
+export * from './users.dto'

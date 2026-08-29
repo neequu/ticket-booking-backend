@@ -1,5 +1,5 @@
-import { UserDashboardResponseDto } from '@app/common';
-import { Controller, Get, Inject } from '@nestjs/common';
+import { CreateUserDto, UserDto } from '@app/common';
+import { Body, Controller, Get, Inject, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
@@ -12,15 +12,28 @@ export class UsersBffController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Get aggregated user profile with their booked tickets' })
-  async getUsers(): Promise<UserDashboardResponseDto[]>  {
-    const user$ = this.userClient.send<UserDashboardResponseDto[]>(
+  @ApiOperation({ summary: 'Get Users' })
+  async getUsers(): Promise<UserDto[]>  {
+    const users$ = this.userClient.send<UserDto[]>(
       { cmd: 'get_users' }, 
       {}
     );
 
-    const users = await firstValueFrom(user$);
+    const users = await firstValueFrom(users$);
 
     return users;
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create user' })
+  async createUser(@Body() userData: CreateUserDto): Promise<UserDto>  {
+    const user$ = this.userClient.send<UserDto, CreateUserDto>(
+      { cmd: 'create_user' }, 
+      userData
+    );
+
+    const user = await firstValueFrom(user$);
+
+    return user;
   }
 }
