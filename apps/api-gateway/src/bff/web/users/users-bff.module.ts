@@ -10,11 +10,11 @@ import { UsersBffController } from './users-bff.controller';
         transport: Transport.TCP,
         options: { host: '127.0.0.1', port: 3001 },
       },
-      // {
-      //   name: 'TICKETS_SERVICE', // BFF может подключать сразу 2 сервиса для агрегации!
-      //   transport: Transport.TCP,
-      //   options: { host: '127.0.0.1', port: 3002 },
-      // },
+      {
+        name: 'TICKETS_SERVICE',
+        transport: Transport.TCP,
+        options: { host: '127.0.0.1', port: 3002 },
+      },
     ]),
   ],
   controllers: [UsersBffController],

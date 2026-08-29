@@ -25,6 +25,5 @@
         "./libs/common/src/*"
       ]
     },
-    "baseUrl": "./"
   }
 }
