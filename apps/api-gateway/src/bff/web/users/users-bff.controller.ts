@@ -1,4 +1,4 @@
-import { CreateUserDto, UpdateUserDto, UserDto } from '@app/common';
+import { CreateUserDto, SERVICES, UpdateUserDto, UserDto } from '@app/common';
 import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -8,7 +8,7 @@ import { firstValueFrom } from 'rxjs';
 @Controller('api/v1/web/users')
 export class UsersBffController {
   constructor(
-    @Inject('USER_SERVICE') private readonly userClient: ClientProxy,
+    @Inject(SERVICES.USER_SERVICE) private readonly userClient: ClientProxy,
   ) {}
 
   @Get()

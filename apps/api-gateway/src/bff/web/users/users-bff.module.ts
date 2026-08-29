@@ -1,19 +1,34 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersBffController } from './users-bff.controller';
+import { SERVICES } from '@app/common';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
+    ClientsModule.registerAsync([
       {
-        name: 'USER_SERVICE',
-        transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: 3001 },
+        name: SERVICES.USER_SERVICE,
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('USER_SERVICE_HOST', '127.0.0.1'),
+            port: configService.get<number>('USER_SERVICE_PORT', 3001),
+          },
+        }),
+        inject: [ConfigService],
       },
       {
-        name: 'TICKETS_SERVICE',
-        transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: 3002 },
+        name: SERVICES.TICKETS_SERVICE,
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('TICKETS_SERVICE_HOST', '127.0.0.1'),
+            port: configService.get<number>('TICKETS_SERVICE_PORT', 3002),
+          },
+        }),
+        inject: [ConfigService],
       },
     ]),
   ],

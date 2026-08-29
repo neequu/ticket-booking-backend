@@ -1,0 +1,4 @@
+export const SERVICES = {
+  USER_SERVICE: 'USER_SERVICE',
+  TICKETS_SERVICE: 'TICKETS_SERVICE',
+} as const;

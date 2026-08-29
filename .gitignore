@@ -1,2 +1,24 @@
-node_modules
-dist
+/dist
+/node_modules
+/build
+/tmp
+logs
+pnpm-debug.log*
+# Lerna debug logs
+lerna-debug.log*
+# Environment variables
+.env
+# Log file
+*.log
+.env.development
+.env.test
+.env.production
+# npm debug logs
+npm-debug.log*
+# Temporary files
+.temp
+# Yarn debug logs
+yarn-debug.log*
+.tmp
+# Yarn error logs
+yarn-error.log*
