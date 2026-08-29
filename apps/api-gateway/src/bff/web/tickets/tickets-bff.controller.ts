@@ -1,4 +1,4 @@
-import { SERVICES } from '@app/common';
+import { SERVICES, TICKET_PATTERNS } from '@app/common';
 import { Controller, Get, Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -12,7 +12,7 @@ export class TicketsBffController {
   @Get()
   @ApiOperation({ summary: 'get tickets' })
   async getTickets() {
-    const tickets$ = this.ticketsClient.send({ cmd: 'get_tickets' }, {});
+    const tickets$ = this.ticketsClient.send({ cmd: TICKET_PATTERNS.GET }, {});
 
     const res = await firstValueFrom(tickets$);
     return res

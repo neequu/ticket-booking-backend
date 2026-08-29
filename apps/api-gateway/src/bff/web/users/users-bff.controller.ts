@@ -1,4 +1,4 @@
-import { CreateUserDto, SERVICES, UpdateUserDto, UserDto } from '@app/common';
+import { CreateUserDto, SERVICES, UpdateUserDto, USER_PATTERNS, UserDto } from '@app/common';
 import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -15,7 +15,7 @@ export class UsersBffController {
   @ApiOperation({ summary: 'Get Users' })
   async getUsers(): Promise<UserDto[]>  {
     const users$ = this.userClient.send<UserDto[]>(
-      { cmd: 'get_users' }, 
+      { cmd: USER_PATTERNS.GET }, 
       {}
     );
 
@@ -28,7 +28,7 @@ export class UsersBffController {
   @ApiOperation({ summary: 'Create user' })
   async createUser(@Body() userData: CreateUserDto): Promise<UserDto>  {
     const user$ = this.userClient.send<UserDto, CreateUserDto>(
-      { cmd: 'create_user' }, 
+      { cmd: USER_PATTERNS.CREATE }, 
       userData
     );
 
@@ -41,7 +41,7 @@ export class UsersBffController {
   @ApiOperation({ summary: 'Update user' })
   async updateUser(@Param('id') id: number, @Body() userData: UpdateUserDto): Promise<UserDto>  {
     const user$ = this.userClient.send<UserDto, {id: number, userData: UpdateUserDto}>(
-      { cmd: 'update_user' }, 
+      { cmd: USER_PATTERNS.UPDATE }, 
       {id, userData}
     );
 
