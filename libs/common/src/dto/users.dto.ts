@@ -24,3 +24,14 @@ export class CreateUserDto {
   @IsNotEmpty()
   name!: string;
 }
+
+export class UpdateUserDto {
+  /**
+   * Full name of the user
+   * @example "John Doe"
+   */
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+}
+

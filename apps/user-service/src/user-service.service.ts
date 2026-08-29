@@ -1,4 +1,4 @@
-import { CreateUserDto, UserDto } from '@app/common';
+import { CreateUserDto, UpdateUserDto, UserDto } from '@app/common';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -20,5 +20,15 @@ export class UserServiceService {
     this.users.push(newUser)
 
     return newUser
+  }
+
+  async updateUser(id: number, userData: UpdateUserDto): Promise<UserDto> {
+
+    this.users = this.users.map(user => user.id === id ? {
+      ...user,
+      ...userData,
+    } : user)
+
+    return this.users.find(user => user.id === id)!
   }
 }

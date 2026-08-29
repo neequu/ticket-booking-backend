@@ -1,5 +1,5 @@
-import { CreateUserDto, UserDto } from '@app/common';
-import { Body, Controller, Get, Inject, Post } from '@nestjs/common';
+import { CreateUserDto, UpdateUserDto, UserDto } from '@app/common';
+import { Body, Controller, Get, Inject, Param, Patch, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
@@ -30,6 +30,19 @@ export class UsersBffController {
     const user$ = this.userClient.send<UserDto, CreateUserDto>(
       { cmd: 'create_user' }, 
       userData
+    );
+
+    const user = await firstValueFrom(user$);
+
+    return user;
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update user' })
+  async updateUser(@Param('id') id: number, @Body() userData: UpdateUserDto): Promise<UserDto>  {
+    const user$ = this.userClient.send<UserDto, {id: number, userData: UpdateUserDto}>(
+      { cmd: 'update_user' }, 
+      {id, userData}
     );
 
     const user = await firstValueFrom(user$);
