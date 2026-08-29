@@ -1,4 +1,5 @@
-import { Controller, Get, Param, Inject } from '@nestjs/common';
+import { UserDashboardResponseDto } from '@app/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
@@ -8,23 +9,18 @@ import { firstValueFrom } from 'rxjs';
 export class UsersBffController {
   constructor(
     @Inject('USER_SERVICE') private readonly userClient: ClientProxy,
-    // @Inject('TICKETS_SERVICE') private readonly ticketsClient: ClientProxy,
   ) {}
 
-  @Get(':id/dashboard')
+  @Get()
   @ApiOperation({ summary: 'Get aggregated user profile with their booked tickets' })
-  async getUserDashboard(@Param('id') id: string) {
-    const user$ = this.userClient.send({ cmd: 'get_users' }, { id });
-    // const tickets$ = this.ticketsClient.send({ cmd: 'get_user_tickets' }, { userId: id });
+  async getUsers(): Promise<UserDashboardResponseDto[]>  {
+    const user$ = this.userClient.send<UserDashboardResponseDto[]>(
+      { cmd: 'get_users' }, 
+      {}
+    );
 
-    const [user] = await Promise.all([
-      firstValueFrom(user$),
-      // firstValueFrom(tickets$),
-    ]);
+    const users = await firstValueFrom(user$);
 
-    return {
-      profile: user,
-      // bookedTickets: tickets,
-    };
+    return users;
   }
 }

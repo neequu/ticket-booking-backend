@@ -6,17 +6,14 @@ import { firstValueFrom } from 'rxjs';
 @ApiTags('Web BFF: Tickets')
 @Controller('api/v1/web/tickets')
 export class TicketsBffController {
-  constructor(
-    @Inject('TICKETS_SERVICE') private readonly ticketsClient: ClientProxy,
-  ) {}
+  constructor(@Inject('TICKETS_SERVICE') private readonly ticketsClient: ClientProxy) {}
 
   @Get()
   @ApiOperation({ summary: 'get tickets' })
   async getTickets() {
     const tickets$ = this.ticketsClient.send({ cmd: 'get_tickets' }, {});
 
-
-
-    return firstValueFrom(tickets$)
+    const res = await firstValueFrom(tickets$);
+    return res
   }
 }
