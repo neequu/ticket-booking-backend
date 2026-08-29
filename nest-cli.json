@@ -12,14 +12,14 @@
       "compilerOptions": {
         "tsConfigPath": "apps/api-gateway/tsconfig.app.json",
         "plugins": [
-            {
-              "name": "@nestjs/swagger",
-              "options": {
-                "classValidatorShim": true,
-                "introspectComments": true
-              }
+          {
+            "name": "@nestjs/swagger",
+            "options": {
+              "classValidatorShim": true,
+              "introspectComments": true
             }
-          ]
+          }
+        ]
       }
     },
     "common": {
@@ -51,6 +51,6 @@
     }
   },
   "compilerOptions": {
-    "webpack": true
+    "tsConfigPath": "tsconfig.json"
   }
 }
