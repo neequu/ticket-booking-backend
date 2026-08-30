@@ -1,10 +1,10 @@
 import { CreateUserDto, UpdateUserDto, UserDto } from '@app/common';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 
 @Injectable()
 export class UserServiceService {
-  private users = [{ id: 1, name: 'tom' }]
+  private users: {id: number, name: string}[] = [{ id: 1, name: 'tom' }]
 
   async getUsers(): Promise<UserDto[]> {
 
@@ -18,7 +18,7 @@ export class UserServiceService {
     
     if (!user) {
       throw new RpcException({
-        statusCode: 404,
+        statusCode: HttpStatus.NOT_FOUND,
         message: `User with ID ${id} not found`,
       });
     }

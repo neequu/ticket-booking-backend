@@ -1,7 +1,7 @@
-import { Controller, ParseIntPipe } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { UserServiceService } from './user-service.service';
-import { CreateUserDto, UpdateUserDto, USER_PATTERNS, UserDto } from '@app/common';
+import { CreateUserDto, GetUserByIdDto, UpdateUserPayloadDto, USER_PATTERNS, UserDto } from '@app/common';
 
 @Controller()
 export class UserServiceController {
@@ -22,23 +22,22 @@ export class UserServiceController {
   }
 
   @MessagePattern({ cmd: USER_PATTERNS.UPDATE })
-  async updateUser(@Payload() {id, userData}: {userData: UpdateUserDto, id: number}): Promise<UserDto> {
-    const data = await this.userService.updateUser(id, userData);
+  async updateUser(@Payload() payload: UpdateUserPayloadDto): Promise<UserDto> {
+    const data = await this.userService.updateUser(payload.id, payload.userData);
 
     return data;
   }
 
   @MessagePattern({ cmd: USER_PATTERNS.GET_BY_ID })
-  async getUserById(@Payload(ParseIntPipe) id: number): Promise<UserDto> {
-    const data = await this.userService.getUserById(id);
+  async getUserById(@Payload() payload: GetUserByIdDto): Promise<UserDto> {
+    const data = await this.userService.getUserById(payload.id);
 
     return data;
   }
 
-
   @MessagePattern({ cmd: USER_PATTERNS.DELETE })
-  async deleteUser(@Payload(ParseIntPipe) id: number) {
-    await this.userService.deleteUser(id);
+  async deleteUser(@Payload() payload: GetUserByIdDto) {
+    await this.userService.deleteUser(payload.id);
     return null;
   }
 }

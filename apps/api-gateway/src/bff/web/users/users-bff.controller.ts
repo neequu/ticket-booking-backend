@@ -1,4 +1,4 @@
-import { CreateUserDto, SERVICES, UpdateUserDto, USER_PATTERNS, UserDto } from '@app/common';
+import { CreateUserDto, SERVICES, UpdateUserDto, UpdateUserPayloadDto, USER_PATTERNS, UserDto } from '@app/common';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -29,7 +29,7 @@ export class UsersBffController {
   async getUser(@Param('id', ParseIntPipe) id: number): Promise<UserDto[]>  {
     const users$ = this.userClient.send<UserDto[]>(
       { cmd: USER_PATTERNS.GET_BY_ID }, 
-      id
+      {id}
     );
 
     const users = await firstValueFrom(users$);
@@ -53,7 +53,7 @@ export class UsersBffController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update user' })
   async updateUser(@Param('id', ParseIntPipe) id: number, @Body() userData: UpdateUserDto): Promise<UserDto>  {
-    const user$ = this.userClient.send<UserDto, {id: number, userData: UpdateUserDto}>(
+    const user$ = this.userClient.send<UserDto, UpdateUserPayloadDto>(
       { cmd: USER_PATTERNS.UPDATE }, 
       {id, userData}
     );
@@ -70,7 +70,7 @@ export class UsersBffController {
     await firstValueFrom(
       this.userClient.send<UserDto>(
         { cmd: USER_PATTERNS.DELETE }, 
-        id
+        {id}
       )
     );
 

@@ -1,16 +1,16 @@
-import { 
-  ArgumentsHost, 
-  Catch, 
-  ExceptionFilter, 
-  HttpException, 
-  HttpStatus, 
-  Logger 
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 
 @Catch()
-export class AllExceptionsFilter implements ExceptionFilter {
-  private readonly logger = new Logger(AllExceptionsFilter.name);
+export class GlobalExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(GlobalExceptionFilter.name);
 
   constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
 
@@ -18,39 +18,54 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const { httpAdapter } = this.httpAdapterHost;
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
-    // const request = ctx.getRequest();
+    const request = ctx.getRequest();
 
-    let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Internal server error';
+    const requestMethod = httpAdapter.getRequestMethod(request);
+    const requestUrl = httpAdapter.getRequestUrl(request);
+
+    let status = HttpStatus.INTERNAL_SERVER_ERROR;
+    let message: string | object = 'Internal server error';
 
     if (exception instanceof HttpException) {
-      statusCode = exception.getStatus();
-      const resObj = exception.getResponse();
-      message = typeof resObj === 'object' && 'message' in resObj 
-        ? (resObj as any).message 
-        : exception.message;
-    } 
-    else if (exception && typeof exception === 'object' && 'statusCode' in exception) {
-      statusCode = (exception as any).statusCode || HttpStatus.INTERNAL_SERVER_ERROR;
+      status = exception.getStatus();
+      const exceptionResponse = exception.getResponse();
+
+      message =
+        typeof exceptionResponse === 'string'
+          ? exceptionResponse
+          : (exceptionResponse as any)?.message ?? 'Error';
+    }
+    else if (
+      exception &&
+      typeof exception === 'object' &&
+      ('statusCode' in exception || 'status' in exception)
+    ) {
+      status =
+        (exception as any).statusCode ||
+        (exception as any).status ||
+        HttpStatus.INTERNAL_SERVER_ERROR;
       message = (exception as any).message || 'Microservice error';
-    } 
-    else if (exception instanceof Error) {
-      message = exception.message;
     }
 
-    if (statusCode >= 500) {
-      this.logger.error(`Http Status: ${statusCode} - Message: ${message}`, (exception as any)?.stack);
+    if (status >= 500) {
+      this.logger.error(
+        `${requestMethod} ${requestUrl} - ${status}`,
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+      message = 'Internal server error';
     } else {
-      this.logger.warn(`Http Status: ${statusCode} - Message: ${message}`);
+      this.logger.warn(`${requestMethod} ${requestUrl} - ${status}`);
     }
 
     const responseBody = {
-      statusCode,
+      success: false,
+      statusCode: status,
       message,
+      path: requestUrl,
       timestamp: new Date().toISOString(),
-      // path: httpAdapter.getRequestUrl(request),
+      requestId: request['requestId'] || request.headers?.['x-request-id'],
     };
 
-    httpAdapter.reply(response, responseBody, statusCode);
+    httpAdapter.reply(response, responseBody, status);
   }
 }
