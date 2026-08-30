@@ -24,5 +24,3 @@ import { SERVICES } from '@app/common';
   controllers: [TicketsBffController],
 })
 export class TicketsBffModule {}
-
-

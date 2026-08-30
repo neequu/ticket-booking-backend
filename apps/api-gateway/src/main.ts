@@ -27,7 +27,7 @@ async function bootstrap() {
   SwaggerModule.setup('docs', app, document);
 
   const httpAdapterHost = app.get(HttpAdapterHost);
-  
+
   app.useGlobalFilters(new GlobalExceptionFilter(httpAdapterHost));
 
   await app.listen(process.env.API_GATEWAY_PORT ?? 2999);

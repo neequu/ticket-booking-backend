@@ -1,5 +1,4 @@
 export class UserDto {
-
   id!: number;
 
   /**
@@ -8,4 +7,3 @@ export class UserDto {
    */
   name!: string;
 }
-

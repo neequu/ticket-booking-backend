@@ -15,6 +15,6 @@ export class TicketsBffController {
     const tickets$ = this.ticketsClient.send({ cmd: TICKET_PATTERNS.GET }, {});
 
     const res = await firstValueFrom(tickets$);
-    return res
+    return res;
   }
 }

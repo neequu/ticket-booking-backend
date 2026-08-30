@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDefined, IsInt, IsNotEmpty, IsString, Length, Min, ValidateNested } from 'class-validator';
+import { IsInt, IsNotEmpty, IsString, Length, Min, ValidateNested } from 'class-validator';
 
 export class UpdateUserDto {
   /**
@@ -12,7 +12,6 @@ export class UpdateUserDto {
   name!: string;
 }
 
-
 export class UpdateUserPayloadDto {
   /**
    * The target user identifier to update
@@ -24,7 +23,7 @@ export class UpdateUserPayloadDto {
   /**
    * The partial user updates profile schema object
    */
-  @ValidateNested() 
+  @ValidateNested()
   @Type(() => UpdateUserDto)
   userData!: UpdateUserDto;
 }
