@@ -8,9 +8,18 @@
     "fmt:check": "oxfmt --check \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "lint": "oxlint --config=.oxlintrc.json",
     "lint:fix": "oxlint --config=.oxlintrc.json --fix",
+    
     "start:dev:gateway": "nest start api-gateway --watch",
     "start:dev:users": "nest start users-service --watch",
-    "start:dev:tickets": "nest start tickets-service --watch"
+    "start:dev:tickets": "nest start tickets-service --watch",
+
+    "db:generate": "node scripts/db.js generate",
+    "db:migrate": "node scripts/db.js migrate",
+    "db:studio": "node scripts/db.js studio",
+
+    "build:all": "pnpm db:generate:all && nest build",
+    "db:new": "bash scripts/generate-db.sh"
+
   },
   "keywords": [],
   "author": "",
@@ -22,6 +31,7 @@
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/swagger": "^12.0.0",
+    "@prisma/client": "^6.19.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "reflect-metadata": "^0.2.2",
@@ -34,6 +44,7 @@
     "@types/node": "^26.4.0",
     "oxfmt": "^0.65.0",
     "oxlint": "^1.80.0",
+    "prisma": "^6.19.3",
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2"
