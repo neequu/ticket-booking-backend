@@ -1,29 +1,25 @@
+import { PartialType, ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsString, Length, Min, ValidateNested } from 'class-validator';
+import { IsUUID, IsNotEmpty, ValidateNested, IsObject } from 'class-validator';
+import { CreateUserDto } from './create-user.dto';
 
-export class UpdateUserDto {
-  /**
-   * Full name of the user
-   * @example "John Doe"
-   */
-  @IsString()
-  @IsNotEmpty()
-  @Length(3, 20, { message: 'Username must be between 3 and 20 characters long.' })
-  name!: string;
-}
+export class UpdateUserDto extends PartialType(CreateUserDto) {}
 
 export class UpdateUserPayloadDto {
-  /**
-   * The target user identifier to update
-   */
-  @IsInt()
-  @Min(1)
-  id!: number;
+  @ApiProperty({
+    description: 'Target user UUID identifier',
+    example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+  })
+  @IsUUID(4, { message: 'ID must be a valid UUID v4.' })
+  @IsNotEmpty()
+  id!: string;
 
-  /**
-   * The partial user updates profile schema object
-   */
+  @ApiProperty({
+    type: () => UpdateUserDto,
+    description: 'Partial user profile update object',
+  })
   @ValidateNested()
   @Type(() => UpdateUserDto)
+  @IsObject()
   userData!: UpdateUserDto;
 }
