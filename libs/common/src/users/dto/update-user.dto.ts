@@ -1,10 +1,9 @@
-import { PartialType, ApiProperty } from '@nestjs/swagger';
+import { PartialType, ApiProperty, OmitType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsUUID, IsNotEmpty, ValidateNested, IsObject } from 'class-validator';
 import { CreateUserDto } from './create-user.dto';
 
-export class UpdateUserDto extends PartialType(CreateUserDto) {}
-
+export class UpdateUserDto extends PartialType(OmitType(CreateUserDto, ['password'])) {}
 export class UpdateUserPayloadDto {
   @ApiProperty({
     description: 'Target user UUID identifier',

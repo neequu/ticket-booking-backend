@@ -1,4 +1,11 @@
-import { CreateUserDto, SERVICES, UpdateUserDto, UpdateUserPayloadDto, USER_PATTERNS, UserDto } from '@app/common';
+import {
+  CreateUserDto,
+  SERVICES,
+  UpdateUserDto,
+  UpdateUserPayloadDto,
+  USER_PATTERNS,
+  UserResponseDto,
+} from '@app/common';
 import {
   Body,
   Controller,
@@ -8,7 +15,7 @@ import {
   HttpStatus,
   Inject,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
 } from '@nestjs/common';
@@ -23,8 +30,8 @@ export class UsersBffController {
 
   @Get()
   @ApiOperation({ summary: 'Get Users' })
-  async getUsers(): Promise<UserDto[]> {
-    const users$ = this.userClient.send<UserDto[]>({ cmd: USER_PATTERNS.GET }, {});
+  async getUsers(): Promise<UserResponseDto[]> {
+    const users$ = this.userClient.send<UserResponseDto[]>({ cmd: USER_PATTERNS.GET }, {});
 
     const users = await firstValueFrom(users$);
 
@@ -33,18 +40,18 @@ export class UsersBffController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get User by ID' })
-  async getUser(@Param('id', ParseIntPipe) id: number): Promise<UserDto[]> {
-    const users$ = this.userClient.send<UserDto[]>({ cmd: USER_PATTERNS.GET_BY_ID }, { id });
+  async getUser(@Param('id', ParseUUIDPipe) id: string): Promise<UserResponseDto> {
+    const user$ = this.userClient.send<UserResponseDto>({ cmd: USER_PATTERNS.GET_BY_ID }, { id });
 
-    const users = await firstValueFrom(users$);
+    const user = await firstValueFrom(user$);
 
-    return users;
+    return user;
   }
 
   @Post()
   @ApiOperation({ summary: 'Create user' })
-  async createUser(@Body() userData: CreateUserDto): Promise<UserDto> {
-    const user$ = this.userClient.send<UserDto, CreateUserDto>({ cmd: USER_PATTERNS.CREATE }, userData);
+  async createUser(@Body() userData: CreateUserDto): Promise<UserResponseDto> {
+    const user$ = this.userClient.send<UserResponseDto, CreateUserDto>({ cmd: USER_PATTERNS.CREATE }, userData);
 
     const user = await firstValueFrom(user$);
 
@@ -53,8 +60,11 @@ export class UsersBffController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update user' })
-  async updateUser(@Param('id', ParseIntPipe) id: number, @Body() userData: UpdateUserDto): Promise<UserDto> {
-    const user$ = this.userClient.send<UserDto, UpdateUserPayloadDto>({ cmd: USER_PATTERNS.UPDATE }, { id, userData });
+  async updateUser(@Param('id', ParseUUIDPipe) id: string, @Body() userData: UpdateUserDto): Promise<UserResponseDto> {
+    const user$ = this.userClient.send<UserResponseDto, UpdateUserPayloadDto>(
+      { cmd: USER_PATTERNS.UPDATE },
+      { id, userData },
+    );
 
     const user = await firstValueFrom(user$);
 
@@ -64,8 +74,8 @@ export class UsersBffController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete user' })
-  async deleteUser(@Param('id', ParseIntPipe) id: number): Promise<null> {
-    await firstValueFrom(this.userClient.send<UserDto>({ cmd: USER_PATTERNS.DELETE }, { id }));
+  async deleteUser(@Param('id', ParseUUIDPipe) id: string): Promise<null> {
+    await firstValueFrom(this.userClient.send<UserResponseDto>({ cmd: USER_PATTERNS.DELETE }, { id }));
 
     return null;
   }
