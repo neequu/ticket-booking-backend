@@ -6,7 +6,7 @@ import { plainToInstance } from 'class-transformer';
 import { Prisma } from '@prisma/client-user';
 
 @Injectable()
-export class UserServiceService {
+export class UserService {
   constructor(private prisma: PrismaService) {}
 
   async getUsers(): Promise<UserResponseDto[]> {

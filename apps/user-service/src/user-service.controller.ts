@@ -1,11 +1,11 @@
 import { Controller } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { UserServiceService } from './user-service.service';
+import { UserService } from './user-service.service';
 import { CreateUserDto, GetUserByIdDto, UpdateUserPayloadDto, USER_PATTERNS, UserResponseDto } from '@app/common';
 
 @Controller()
 export class UserServiceController {
-  constructor(private readonly userService: UserServiceService) {}
+  constructor(private readonly userService: UserService) {}
 
   @MessagePattern({ cmd: USER_PATTERNS.GET })
   async getUsers(): Promise<UserResponseDto[]> {
