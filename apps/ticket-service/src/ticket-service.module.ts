@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { TicketServiceController } from './ticket-service.controller';
-import { TicketServiceService } from './ticket-service.service';
+import { TicketService } from './ticket-service.service';
+import { PrismaModule } from './db/prisma.module';
 
 @Module({
-  imports: [],
+  imports: [PrismaModule],
   controllers: [TicketServiceController],
-  providers: [TicketServiceService],
+  providers: [TicketService],
 })
 export class TicketServiceModule {}
