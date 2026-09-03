@@ -1,6 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type, Transform } from 'class-transformer';
-import { IsArray, IsDate, IsInt, IsNotEmpty, IsOptional, IsString, Length, Min, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsDate,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Length,
+  Min,
+  ValidateNested,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateTicketInventoryDto {
   @ApiProperty({
@@ -72,4 +83,22 @@ export class CreateShowDto {
   @ValidateNested({ each: true })
   @Type(() => CreateTicketInventoryDto)
   tickets!: CreateTicketInventoryDto[];
+}
+
+export class CreateBookingDto {
+  @ApiProperty({
+    description: 'Target inventory UUID identifier',
+    example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+  })
+  @IsUUID()
+  inventoryId!: string;
+
+  @ApiProperty({
+    description: 'Total number of tickets available for this tier',
+    example: 100,
+    minimum: 1,
+  })
+  @IsInt()
+  @Min(1)
+  quantity!: number;
 }
