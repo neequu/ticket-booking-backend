@@ -54,6 +54,21 @@ services:
     depends_on:
       - user-db
 
+  redis:
+    image: redis:7-alpine
+    container_name: ticket_system_redis
+    restart: always
+    ports:
+      - '6379:6379'
+    command: redis-server --save 60 1 --loglevel notice --requirepass "${REDIS_PASSWORD:-redis_local_secret}"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', '-a', '${REDIS_PASSWORD:-redis_local_secret}', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 networks:
   backend:
     driver: bridge
@@ -62,3 +77,4 @@ volumes:
   user_db_data:
   ticket_db_data:
   pgadmin_data:
+  redis_data:

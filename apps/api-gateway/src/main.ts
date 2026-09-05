@@ -31,6 +31,7 @@ async function bootstrap() {
   const httpAdapterHost = app.get(HttpAdapterHost);
 
   app.useGlobalFilters(new GlobalExceptionFilter(httpAdapterHost));
+  app.enableShutdownHooks();
 
   await app.listen(process.env.API_GATEWAY_PORT ?? 2999);
 }
