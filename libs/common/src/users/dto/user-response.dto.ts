@@ -11,13 +11,6 @@ export class UserResponseDto {
   id!: string;
 
   @ApiProperty({
-    description: 'Unique username',
-    example: 'johndoe',
-  })
-  @Expose()
-  username!: string;
-
-  @ApiProperty({
     description: 'User email address',
     example: 'john.doe@example.com',
   })

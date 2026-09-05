@@ -12,9 +12,9 @@ export class UserService {
   async createUser(userData: CreateUserDto): Promise<UserResponseDto> {
     const existingUser = await this.prisma.user.findFirst({
       where: {
-        OR: [{ email: userData.email }, { username: userData.username }],
+        email: userData.email,
       },
-      select: { email: true, username: true },
+      select: { email: true },
     });
 
     if (existingUser) {
@@ -22,12 +22,6 @@ export class UserService {
         throw new RpcException({
           statusCode: HttpStatus.CONFLICT,
           message: 'User with the same email already exists',
-        });
-      }
-      if (existingUser.username === userData.username) {
-        throw new RpcException({
-          statusCode: HttpStatus.CONFLICT,
-          message: 'User with the same username already exists',
         });
       }
     }
