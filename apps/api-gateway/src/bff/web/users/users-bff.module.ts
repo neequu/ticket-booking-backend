@@ -19,17 +19,6 @@ import { SERVICES } from '@app/common';
         }),
         inject: [ConfigService],
       },
-      {
-        name: SERVICES.TICKETS_SERVICE,
-        useFactory: (configService: ConfigService) => ({
-          transport: Transport.TCP,
-          options: {
-            host: configService.get<string>('TICKETS_SERVICE_HOST', '127.0.0.1'),
-            port: configService.get<number>('TICKETS_SERVICE_PORT', 3002),
-          },
-        }),
-        inject: [ConfigService],
-      },
     ]),
   ],
   controllers: [UsersBffController],

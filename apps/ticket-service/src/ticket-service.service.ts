@@ -1,5 +1,4 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-// import { Prisma } from '@prisma/client-ticket';
 import { PrismaService } from './db/prisma.service';
 import { CreateBookingDto, CreateShowDto } from '@app/common';
 import { RpcException } from '@nestjs/microservices';

@@ -2,7 +2,6 @@ import { CreateUserDto, UserResponseDto } from '@app/common';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { PrismaService } from './db/prisma.service';
-import { plainToInstance } from 'class-transformer';
 import argon2 from 'argon2';
 
 @Injectable()
@@ -28,7 +27,7 @@ export class UserService {
 
     const hashedPassword = await argon2.hash(userData.password);
 
-    const user = await this.prisma.user.create({
+    return await this.prisma.user.create({
       data: {
         ...userData,
         password: hashedPassword,
@@ -37,8 +36,6 @@ export class UserService {
         password: true,
       },
     });
-
-    return plainToInstance(UserResponseDto, user);
   }
 
   async validateCredentials(email: string, pass: string): Promise<UserResponseDto> {
@@ -61,6 +58,6 @@ export class UserService {
       });
     }
 
-    return plainToInstance(UserResponseDto, user);
+    return user;
   }
 }

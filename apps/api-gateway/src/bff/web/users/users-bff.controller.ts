@@ -1,5 +1,5 @@
 import { CreateUserDto, SERVICES, USER_PATTERNS, UserResponseDto } from '@app/common';
-import { Body, Controller, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Inject, Post, SerializeOptions } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
@@ -11,6 +11,7 @@ export class UsersBffController {
 
   @Post()
   @ApiOperation({ summary: 'Create user' })
+  @SerializeOptions({ type: UserResponseDto })
   async createUser(@Body() userData: CreateUserDto): Promise<UserResponseDto> {
     const user$ = this.userClient.send<UserResponseDto, CreateUserDto>({ cmd: USER_PATTERNS.CREATE }, userData);
 

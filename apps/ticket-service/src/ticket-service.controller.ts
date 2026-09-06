@@ -12,7 +12,7 @@ export class TicketServiceController {
     return this.ticketService.createTicketsAdmin(dto);
   }
   @MessagePattern({ cmd: TICKET_PATTERNS.CREATE_BOOKING })
-  createBooking(dto: CreateBookingDto) {
-    return this.ticketService.bookTicket('3451c165-50d1-4d2f-9789-5935d8946bd1', dto);
+  createBooking({ userId, dto }: { userId: string; dto: CreateBookingDto }) {
+    return this.ticketService.bookTicket(userId, dto);
   }
 }

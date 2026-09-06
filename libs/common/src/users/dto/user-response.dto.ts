@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Exclude, Expose } from 'class-transformer';
+import { Expose } from 'class-transformer';
 
-@Exclude()
 export class UserResponseDto {
   @ApiProperty({
     description: 'Unique user UUID',

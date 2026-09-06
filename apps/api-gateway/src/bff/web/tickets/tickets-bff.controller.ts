@@ -1,7 +1,14 @@
-import { CreateBookingDto, CreateShowDto, SERVICES, TICKET_PATTERNS } from '@app/common';
-import { Body, Controller, Inject, Post, Req } from '@nestjs/common';
+import {
+  BookingResponseDto,
+  CreateBookingDto,
+  CreateShowDto,
+  SERVICES,
+  ShowResponseDto,
+  TICKET_PATTERNS,
+} from '@app/common';
+import { Body, Controller, Inject, Post, SerializeOptions } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { firstValueFrom } from 'rxjs';
 
 @ApiTags('Web BFF: Tickets')
@@ -10,20 +17,27 @@ export class TicketsBffController {
   constructor(@Inject(SERVICES.TICKETS_SERVICE) private readonly ticketsClient: ClientProxy) {}
 
   @Post()
-  @ApiOperation({ summary: 'create a show' })
-  async createShow(@Body() dto: CreateShowDto) {
+  @ApiOperation({ summary: 'Create a new show with ticket inventories' })
+  @ApiResponse({ type: ShowResponseDto, description: 'Show created successfully.' })
+  @SerializeOptions({ type: ShowResponseDto })
+  async createShow(@Body() dto: CreateShowDto): Promise<ShowResponseDto> {
     const tickets$ = this.ticketsClient.send({ cmd: TICKET_PATTERNS.ADMIN_CREATE_TICKETS }, dto);
 
-    const res = await firstValueFrom(tickets$);
-    return res;
+    return await firstValueFrom(tickets$);
   }
 
   @Post('book')
-  async bookTicket(@Req() req: any, @Body() dto: CreateBookingDto) {
-    console.log(req);
-    // const userId = req.user.id; // Extracted safely from JWT payload
+  @ApiOperation({ summary: 'Book tickets for a specific inventory tier' })
+  @ApiResponse({ type: BookingResponseDto, description: 'Ticket booked successfully.' })
+  @SerializeOptions({ type: BookingResponseDto })
+  async bookTicket(@Body() dto: CreateBookingDto): Promise<BookingResponseDto> {
+    const userId = '';
 
-    const bookings$ = this.ticketsClient.send({ cmd: TICKET_PATTERNS.CREATE_BOOKING }, dto);
+    const bookings$ = this.ticketsClient.send<BookingResponseDto, { userId: string; dto: CreateBookingDto }>(
+      { cmd: TICKET_PATTERNS.CREATE_BOOKING },
+      { userId, dto },
+    );
+
     return await firstValueFrom(bookings$);
   }
 }
