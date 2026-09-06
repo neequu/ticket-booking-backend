@@ -9,8 +9,21 @@ export class UserServiceController {
 
   @MessagePattern({ cmd: USER_PATTERNS.CREATE })
   async createUser(@Payload() userData: CreateUserDto): Promise<UserResponseDto> {
-    const newUser = await this.userService.createUser(userData);
+    return this.userService.createUser(userData);
+  }
 
-    return newUser;
+  @MessagePattern({ cmd: USER_PATTERNS.AUTH_LOGIN })
+  async login(@Payload() dto: CreateUserDto) {
+    return this.userService.login(dto);
+  }
+
+  @MessagePattern({ cmd: USER_PATTERNS.AUTH_REFRESH })
+  async refreshTokens(@Payload() payload: { refreshToken: string }) {
+    return this.userService.refreshTokens(payload.refreshToken);
+  }
+
+  @MessagePattern({ cmd: USER_PATTERNS.AUTH_LOGOUT })
+  async logout(@Payload() payload: { userId: string; accessToken: string; refreshToken?: string }) {
+    return this.userService.logout(payload.userId, payload.accessToken, payload.refreshToken);
   }
 }

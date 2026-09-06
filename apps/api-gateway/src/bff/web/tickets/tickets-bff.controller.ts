@@ -2,9 +2,11 @@ import {
   BookingResponseDto,
   CreateBookingDto,
   CreateShowDto,
+  CurrentUser,
   SERVICES,
   ShowResponseDto,
   TICKET_PATTERNS,
+  UserContext,
 } from '@app/common';
 import { Body, Controller, Inject, Post, SerializeOptions } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
@@ -30,8 +32,10 @@ export class TicketsBffController {
   @ApiOperation({ summary: 'Book tickets for a specific inventory tier' })
   @ApiResponse({ type: BookingResponseDto, description: 'Ticket booked successfully.' })
   @SerializeOptions({ type: BookingResponseDto })
-  async bookTicket(@Body() dto: CreateBookingDto): Promise<BookingResponseDto> {
-    const userId = '';
+  async bookTicket(@CurrentUser() user: UserContext, @Body() dto: CreateBookingDto): Promise<BookingResponseDto> {
+    const userId = user.id;
+
+    console.log(user);
 
     const bookings$ = this.ticketsClient.send<BookingResponseDto, { userId: string; dto: CreateBookingDto }>(
       { cmd: TICKET_PATTERNS.CREATE_BOOKING },
