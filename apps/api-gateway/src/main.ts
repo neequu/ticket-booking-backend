@@ -3,6 +3,7 @@ import { ApiGatewayModule } from './api-gateway.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { GlobalExceptionFilter } from './common/filters/all-exceptions.filter';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(ApiGatewayModule);
@@ -15,11 +16,7 @@ async function bootstrap() {
     }),
   );
 
-  app.useGlobalInterceptors(
-    new ClassSerializerInterceptor(app.get(Reflector), {
-      strategy: 'excludeAll',
-    }),
-  );
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   const config = new DocumentBuilder()
     .setTitle('Ticket Booking API')
@@ -36,6 +33,7 @@ async function bootstrap() {
 
   app.useGlobalFilters(new GlobalExceptionFilter(httpAdapterHost));
   app.enableShutdownHooks();
+  app.use(cookieParser());
 
   await app.listen(process.env.API_GATEWAY_PORT ?? 2999);
 }
