@@ -47,7 +47,9 @@ export class UsersBffController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: CreateUserDto, @Res({ passthrough: true }) res: Response) {
-    const tokens = await firstValueFrom(this.userClient.send({ cmd: USER_PATTERNS.AUTH_LOGIN }, dto));
+    const tokens = await firstValueFrom(
+      this.userClient.send<any, CreateUserDto>({ cmd: USER_PATTERNS.AUTH_LOGIN }, dto),
+    );
 
     setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
     return { message: 'Logged in successfully' };

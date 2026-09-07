@@ -35,8 +35,6 @@ export class TicketsBffController {
   async bookTicket(@CurrentUser() user: UserContext, @Body() dto: CreateBookingDto): Promise<BookingResponseDto> {
     const userId = user.id;
 
-    console.log(user);
-
     const bookings$ = this.ticketsClient.send<BookingResponseDto, { userId: string; dto: CreateBookingDto }>(
       { cmd: TICKET_PATTERNS.CREATE_BOOKING },
       { userId, dto },
