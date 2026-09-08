@@ -1,11 +1,15 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from './db/prisma.service';
-import { CreateBookingDto, CreateShowDto } from '@app/common';
-import { RpcException } from '@nestjs/microservices';
+import { CreateBookingDto, CreateShowDto, NOTIFICATION_PATTERNS, SERVICES } from '@app/common';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 @Injectable()
 export class TicketService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+
+    @Inject(SERVICES.NOTIFICATION_SERVICE) private readonly notificationClient: ClientProxy,
+  ) {}
 
   async createTicketsAdmin(data: CreateShowDto) {
     return await this.prisma.show.create({
@@ -91,6 +95,10 @@ export class TicketService {
             },
           },
         },
+      });
+
+      this.notificationClient.emit(NOTIFICATION_PATTERNS.TICKET_BOOKED, {
+        bookings,
       });
 
       return {
