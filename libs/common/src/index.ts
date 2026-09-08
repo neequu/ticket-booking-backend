@@ -7,3 +7,5 @@ export * from './utils/cookie.util';
 export * from './interfaces/jwt-payload.interface';
 export * from './decorators/public.decorator';
 export * from './decorators/current-user.decorator';
+export * from './notifications/patterns';
+export * from './notifications/dto/ticket-booked-event.dto';
