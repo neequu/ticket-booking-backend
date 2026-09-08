@@ -69,6 +69,19 @@ services:
       timeout: 3s
       retries: 5
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ticket_booking_rabbitmq
+    restart: always
+    ports:
+      - '${RABBITMQ_PORT:-5672}:5672'
+      - '${RABBITMQ_MANAGEMENT_PORT:-15672}:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
 networks:
   backend:
     driver: bridge
@@ -78,3 +91,4 @@ volumes:
   ticket_db_data:
   pgadmin_data:
   redis_data:
+  rabbitmq_data:
