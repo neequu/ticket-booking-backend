@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class NotificationServiceService {
+export class NotificationService {
   async sendBookingConfirmation() {}
 }
