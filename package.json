@@ -3,11 +3,16 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "fmt": "oxfmt --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "fmt:check": "oxfmt --check \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "lint": "oxlint --config=.oxlintrc.json",
     "lint:fix": "oxlint --config=.oxlintrc.json --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:e2e": "vitest run --config vitest.config.e2e.ts",
     "start:dev:gateway": "nest start api-gateway --watch",
     "start:dev:users": "nest start user-service --watch",
     "start:dev:tickets": "nest start ticket-service --watch",
@@ -48,15 +53,19 @@
   "devDependencies": {
     "@nestjs/microservices": "^12.0.1",
     "@nestjs/testing": "^12.0.1",
+    "@swc/core": "^1.16.2",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^26.4.0",
     "@types/passport-jwt": "^4.0.1",
+    "@vitest/coverage-v8": "^5.0.0",
     "oxfmt": "^0.65.0",
     "oxlint": "^1.80.0",
     "prisma": "^6.19.3",
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
-    "typescript": "^6.0.2"
+    "typescript": "^6.0.2",
+    "unplugin-swc": "^1.6.0",
+    "vitest": "^5.0.0"
   }
 }
