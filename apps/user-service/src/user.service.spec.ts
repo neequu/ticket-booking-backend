@@ -99,4 +99,19 @@ describe('UserService', () => {
       expect(redis.set).toHaveBeenCalled();
     });
   });
+
+  describe('get user by id', () => {
+    it('throws NOT FOUND if user id is missing', async () => {
+      const mockUUID = '00000000-0000-0000-0000-000000000000';
+      await expect(service.getUserById(mockUUID)).rejects.toMatchObject({
+        error: { statusCode: HttpStatus.NOT_FOUND },
+      });
+    });
+    it('returns user by ID without a password field', async () => {
+      const created = await service.createUser({ email: 'a@b.com', password: 'plaintext123' });
+      const user = await service.getUserById(created.id);
+
+      expect(user).not.toHaveProperty('password');
+    });
+  });
 });

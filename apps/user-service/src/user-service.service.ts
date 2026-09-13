@@ -75,7 +75,7 @@ export class UserService {
     return this.generateTokenPair(userContext);
   }
 
-  async generateTokenPair(user: UserContext) {
+  protected async generateTokenPair(user: UserContext) {
     const sessionId = uuidv4();
     const accessJti = uuidv4();
 
@@ -91,15 +91,16 @@ export class UserService {
       sessionId,
     };
 
-    const accessToken = await this.jwtService.signAsync(accessPayload, {
-      secret: process.env.JWT_ACCESS_SECRET,
-      expiresIn: TOKEN_EXPIRATION.ACCESS_TOKEN_SEC,
-    });
-
-    const refreshToken = await this.jwtService.signAsync(refreshPayload, {
-      secret: process.env.JWT_REFRESH_SECRET,
-      expiresIn: TOKEN_EXPIRATION.REFRESH_TOKEN_SEC,
-    });
+    const [accessToken, refreshToken] = await Promise.all([
+      this.jwtService.signAsync(accessPayload, {
+        secret: process.env.JWT_ACCESS_SECRET,
+        expiresIn: TOKEN_EXPIRATION.ACCESS_TOKEN_SEC,
+      }),
+      this.jwtService.signAsync(refreshPayload, {
+        secret: process.env.JWT_REFRESH_SECRET,
+        expiresIn: TOKEN_EXPIRATION.REFRESH_TOKEN_SEC,
+      }),
+    ]);
 
     const redisKey = AUTH_KEYS.REFRESH_TOKEN(user.id, sessionId);
     await this.redisClient.set(
