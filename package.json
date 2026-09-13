@@ -3,20 +3,22 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "type": "module",
   "scripts": {
     "fmt": "oxfmt --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "fmt:check": "oxfmt --check \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "lint": "oxlint --config=.oxlintrc.json",
     "lint:fix": "oxlint --config=.oxlintrc.json --fix",
+
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
+
     "start:dev:gateway": "nest start api-gateway --watch",
     "start:dev:users": "nest start user-service --watch",
     "start:dev:tickets": "nest start ticket-service --watch",
     "start:dev:notifs": "nest start notification-service --watch",
+
     "db:generate": "node scripts/db.js generate",
     "db:migrate": "node scripts/db.js migrate",
     "db:studio": "node scripts/db.js studio",
