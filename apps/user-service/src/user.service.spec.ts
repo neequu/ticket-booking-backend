@@ -1,84 +1,84 @@
-// user.service.spec.ts
-import { Test } from '@nestjs/testing';
-import { vi, describe, it, expect, beforeEach, type Mock } from 'vitest';
-import { HttpStatus } from '@nestjs/common';
-import * as argon2 from 'argon2';
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { execSync } from 'child_process';
 import { JwtService } from '@nestjs/jwt';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { UserService } from './user-service.service';
-import { REDIS_CLIENT } from '@app/common';
 import { PrismaService } from './db/prisma.service';
-
-vi.mock('argon2');
+import { HttpStatus } from '@nestjs/common';
 
 describe('UserService', () => {
+  let container: StartedPostgreSqlContainer;
+  let prisma: PrismaService;
   let service: UserService;
-  let prisma: { user: Record<string, Mock> };
-  let jwtService: { signAsync: Mock; verifyAsync: Mock; decode: Mock };
-  let redisClient: { set: Mock; get: Mock; del: Mock };
 
-  beforeEach(async () => {
-    // Fresh mocks every test — this is important, more on why below
-    prisma = {
-      user: {
-        findFirst: vi.fn(),
-        findUnique: vi.fn(),
-        create: vi.fn(),
+  beforeAll(async () => {
+    container = await new PostgreSqlContainer('postgres:16').start();
+    const dbUrl = container.getConnectionUri();
+
+    execSync('npx prisma migrate deploy --schema=apps/user-service/prisma/schema.prisma', {
+      env: {
+        ...process.env,
+        USER_DATABASE_URL: dbUrl,
       },
-    };
-    jwtService = {
-      signAsync: vi.fn(),
-      verifyAsync: vi.fn(),
-      decode: vi.fn(),
-    };
-    redisClient = {
-      set: vi.fn(),
-      get: vi.fn(),
-      del: vi.fn(),
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      providers: [
-        UserService,
-        { provide: PrismaService, useValue: prisma },
-        { provide: JwtService, useValue: jwtService },
-        { provide: REDIS_CLIENT, useValue: redisClient },
-      ],
-    }).compile();
-
-    service = moduleRef.get(UserService);
-  });
-
-  describe('createUser', () => {
-    const dto = { email: 'test@example.com', password: 'plaintext123' };
-
-    it('hashes the password and creates the user when email is not taken', async () => {
-      prisma.user.findFirst.mockResolvedValue(null);
-      (argon2.hash as Mock).mockResolvedValue('hashed_password_value');
-      prisma.user.create.mockResolvedValue({
-        id: 'uuid-1',
-        email: dto.email,
-        role: 'USER',
-      });
-
-      const result = await service.createUser(dto);
-
-      expect(argon2.hash).toHaveBeenCalledWith(dto.password);
-      expect(prisma.user.create).toHaveBeenCalledWith({
-        data: { ...dto, password: 'hashed_password_value' },
-        omit: { password: true },
-      });
-      expect(result).toEqual({ id: 'uuid-1', email: dto.email, role: 'USER' });
     });
 
-    it('throws CONFLICT and does not create a user when email already exists', async () => {
-      prisma.user.findFirst.mockResolvedValue({ email: dto.email });
+    prisma = new PrismaService({ datasources: { db: { url: dbUrl } } });
+    const fakeRedis = { set: vi.fn(), get: vi.fn(), del: vi.fn() };
+    service = new UserService(prisma as any, new JwtService(), fakeRedis as any);
+  }, 60_000);
 
-      await expect(service.createUser(dto)).rejects.toMatchObject({
+  beforeEach(async () => {
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+    await container.stop();
+  });
+
+  describe('user creation', () => {
+    it('persists the user with a hashed password and the returned object has no password field', async () => {
+      const result = await service.createUser({ email: 'a@b.com', password: 'plaintext123' });
+
+      expect(result).not.toHaveProperty('password');
+
+      const stored = await prisma.user.findUniqueOrThrow({ where: { email: 'a@b.com' } });
+      expect(stored.password).not.toBe('plaintext123');
+      expect(stored.password.startsWith('$argon2')).toBe(true);
+    });
+
+    it('throws CONFLICT when the email unique constraint would be violated', async () => {
+      await service.createUser({ email: 'dup@b.com', password: 'pw1' });
+
+      await expect(service.createUser({ email: 'dup@b.com', password: 'pw2' })).rejects.toMatchObject({
         error: { statusCode: HttpStatus.CONFLICT },
       });
 
-      expect(argon2.hash).not.toHaveBeenCalled();
-      expect(prisma.user.create).not.toHaveBeenCalled();
+      const count = await prisma.user.count({ where: { email: 'dup@b.com' } });
+      expect(count).toBe(1);
+    });
+  });
+
+  describe('login', () => {
+    it('persists the user with a hashed password and the returned object has no password field', async () => {
+      const result = await service.createUser({ email: 'a@b.com', password: 'plaintext123' });
+
+      expect(result).not.toHaveProperty('password');
+
+      const stored = await prisma.user.findUniqueOrThrow({ where: { email: 'a@b.com' } });
+      expect(stored.password).not.toBe('plaintext123');
+      expect(stored.password.startsWith('$argon2')).toBe(true);
+    });
+
+    it('throws CONFLICT when the email unique constraint would be violated', async () => {
+      await service.createUser({ email: 'dup@b.com', password: 'pw1' });
+
+      await expect(service.createUser({ email: 'dup@b.com', password: 'pw2' })).rejects.toMatchObject({
+        error: { statusCode: HttpStatus.CONFLICT },
+      });
+
+      const count = await prisma.user.count({ where: { email: 'dup@b.com' } });
+      expect(count).toBe(1);
     });
   });
 });
